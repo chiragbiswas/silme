@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quenya → Sindarin · Cognate experiment</title>
+<style>
+:root{--paper:#f7f4eb;--ink:#272c28;--rule:#d7d3c8;--muted:#65695e;--green:#386c62;--gold:#936823}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header{max-width:1090px;margin:auto;padding:0 30px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:26px;border-bottom:1px solid var(--rule)}
+h1,h2,h3,.word{font:normal 28px/1.25 Georgia,serif;margin:0}
+h1{font-size:32px;letter-spacing:-.04em}
+h2{font-size:24px}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#b8b2a5}
+p{margin:8px 0;color:var(--muted)}
+section{padding:27px 0;border-bottom:1px solid var(--rule)}
+.scene-head{display:flex;align-items:baseline;gap:22px;margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+.scene-head button{font-size:14px;color:var(--muted)}
+.scene-head button[aria-pressed=true]{color:var(--ink);border-bottom:1px solid}
+#reset{margin-left:auto}
+#mapping{min-width:0;overflow:hidden;height:clamp(380px,53vh,540px);width:100%;touch-action:none;cursor:grab}
+#mapping:active{cursor:grabbing}
+.legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:13px}
+.legend b{font-weight:500}
+#scope{font-size:13px;color:var(--muted)}
+.viz{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;margin-top:16px}
+.viz aside{padding-top:26px}
+.legend{flex-direction:column;align-items:flex-start;margin-top:26px;gap:12px}
+.legend label{cursor:pointer}
+.legend input{width:auto;accent-color:var(--ink);margin:0 8px 0 0}
+#description{text-align:left;margin-top:16px}
+#evidence{font-size:13px}
+#evidence span{display:block;margin-top:5px;overflow-wrap:anywhere}
+#word{overflow-wrap:anywhere}
+#answer{overflow-wrap:anywhere}
+#summary{border-top:0}
+@media(max-width:740px){.viz{display:block;min-width:0}.viz aside{padding-top:6px}.legend{flex-direction:row;gap:14px;margin-top:14px}}
+
+#description{font-size:13px;text-align:left;margin:16px 0 0;max-width:680px}
+#summary{border-top:1px solid var(--rule)}
+@media(max-width:740px){#mapping{min-width:0;overflow:hidden;height:370px}.scene-head{gap:14px}.legend{gap:12px}.scene-head button{font-size:13px}#scope{display:none}}
+
+table{width:100%;border-collapse:collapse;margin-top:18px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 0;border-top:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:400}
+td:nth-child(2),td:nth-child(3){width:16%}
+td:last-child{width:22%}
+td strong{color:var(--green)}
+button,input,select{font:inherit;color:inherit;background:transparent;border:0;padding:6px 0}
+button,select,summary{cursor:pointer}
+button{font-size:18px}
+input,select{border-bottom:1px solid #adaa9f}
+input{width:200px}
+button:hover,a:hover{color:var(--green)}
+.controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+.controls label{color:var(--muted);display:flex;gap:12px;align-items:baseline}
+#word{font-size:36px;letter-spacing:-.04em}
+#answer{font:22px Georgia,serif;color:var(--gold)}
+#evidence{font-size:13px}
+#evidence span{display:block;margin-top:5px;overflow-wrap:anywhere}
+#columns{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:22px}
+h3{font-size:19px}
+.rank{color:var(--muted);font-size:13px}
+ol{padding:0;list-style:none;margin:12px 0 0;counter-reset:rank}
+li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--rule);counter-increment:rank}
+li:before{content:counter(rank);font-size:12px;color:var(--muted)}
+li b{font:17px Georgia,serif}
+li span{font-size:12px;color:var(--muted);margin-left:auto;text-align:right;max-width:55%}
+li.hit b{color:var(--gold);font-weight:bold}
+details{padding:24px 0}
+details p{max-width:760px}
+footer{font-size:12px;color:var(--muted);padding:0 0 30px}
+@media(max-width:740px){main,header{padding-inline:18px}h1{font-size:24px}#columns{grid-template-columns:1fr}td,th{font-size:12px}td:first-child{width:38%}td:last-child{width:28%}.controls{gap:12px}input{width:150px}header{gap:10px}}
+</style>
+</head>
+<body>
+<header><h1>Quenya → Sindarin</h1><a href="../index.html">← Word atlas</a></header>
+<main>
+<section>
+<div class="controls">
+<label>Quenya <input id="search" type="search" list="words" aria-label="Find a Quenya word" autocomplete="off"></label>
+<datalist id="words"></datalist>
+<button id="prev" aria-label="Previous word">←</button><button id="next" aria-label="Next word">→</button>
+<select id="subset" aria-label="Filter words"><option value="all">All words</option><option value="wins">Learned model finds a missed relative</option><option value="losses">Spelling finds a missed relative</option><option value="misses">Both miss</option></select>
+<span id="position"></span>
+</div>
+<div class="scene-head">
+<button id="single" aria-pressed="true">One word</button>
+<button id="all" aria-pressed="false">All pairs</button>
+<span id="scope"></span><button id="reset">Reset view</button>
+</div>
+<div class="viz"><aside>
+<h2 id="word"></h2>
+<p id="definition"></p>
+<div id="answer"></div>
+<p id="evidence"></p>
+<div class="legend">
+<label><input type="checkbox" id="prediction" checked><b style="color:var(--green)">→ Model prediction</b></label>
+<label><input type="checkbox" id="recorded" checked><b style="color:var(--gold)">→ Documented relative</b></label>
+<span>Drag to rotate · Scroll to zoom</span>
+</div>
+<p id="description"></p>
+</aside><div id="mapping" aria-label="Rotatable embedding map"></div></div>
+<div id="columns"></div>
+</section>
+<section id="summary">
+<h2>Can a model find a word’s relative?</h2>
+<p id="sample"></p>
+<table><thead><tr><th>Search method</th><th>First</th><th>Top five</th><th>Mean reciprocal rank</th></tr></thead><tbody id="scores"></tbody></table>
+<p>Counts use alphabetical tie-breaking. Averaging over random tie orders gives <span id="tie"></span> top-five hits for spelling and the learned mapping, respectively.</p>
+</section>
+<details><summary>Experiment design</summary>
+<p>We used unmarked late Quenya and Sindarin nouns, adjectives, verbs and adverbs with a gloss and a reference in Eldamo. Each pair has a shared primitive ancestor or root and an explicit cognate link or common primitive form. We merged connected families using derivation and cognate links and grouped identical spellings together. The search includes other Sindarin forms without documented links. The same spelling can represent several entries. A missing link can hide a genuine relative.</p>
+<p>Each test holds out a whole family. The model sees unlabeled spellings from both languages, but only learns from pairs outside the held-out family. English glosses are shown here for interpretation only. Optional letters are included, accents and homograph numbers are stripped for modeling, and candidates are ranked by distance with alphabetical ties.</p>
+<p>Each arrow begins at a Quenya spelling vector. The green arrow ends at the ridge model’s predicted vector. Gold points to the highest-ranked documented relative in the selected view, or to all recorded relatives in the overview. The selected view uses a local orthogonal projection with two axes spanning the endpoints and a third for candidate variation. The overview uses the first three principal components of the source, prediction and target vectors. Rankings always use the full feature space.</p>
+<p>Spelling uses normalized edit distance. The unshifted embedding uses TF-IDF on one-, two- and three-unit spelling sequences, including word boundaries and common digraphs. The average direction adds the mean change vector from all training pairs. The local direction averages the changes of the 12 nearest training examples. The learned mapping uses ridge regression to predict a change vector for each input. Mean reciprocal rank averages the reciprocal of the first documented match’s position.</p>
+</details>
+<footer>Data adapted from Paul Strack’s <a href="https://eldamo.org/">Eldamo</a> 0.8.14 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a id="source">Source XML</a></footer>
+</main>
+<script src="../root-meanings.js"></script>
+<script src="../vendor/plotly-gl3d.min.js"></script>
+<script>
+const data=__DATA__;
+const {entries,pairs,queries,targets,results}=data;
+const $=id=>document.getElementById(id);
+const names={spelling:'Spelling',embedding:'Unshifted embedding',direction:'Average direction',local:'Local direction',ridge:'Learned mapping'};
+const make=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+const link=id=>{const a=make('a',entries[id].word);a.href='https://eldamo.org/content/words/word-'+id+'.html';a.target='_blank';a.rel='noopener';return a};
+$('source').href=data.source;
+const expected=key=>results[key].bounds.reduce((sum,[lo,hi])=>sum+Math.min(1,Math.max(0,(6-lo)/(hi-lo+1))),0).toFixed(1);
+$('tie').textContent=expected('spelling')+' and '+expected('ridge');
+const families=new Set(queries.map(id=>entries[id].family));
+$('sample').textContent=queries.length+' Quenya entries · '+targets.length+' Sindarin spellings · '+families.size+' held-out families';
+for(const [key,label] of Object.entries(names)){
+ const ranks=results[key].ranks;
+ const row=make('tr','');
+ for(const value of [label,ranks.filter(r=>r===1).length,ranks.filter(r=>r<=5).length,(ranks.reduce((s,r)=>s+1/r,0)/ranks.length).toFixed(3)]){
+  const cell=make('td','');cell.append(make(key==='ridge'?'strong':'span',value));row.append(cell);
+ }
+ $('scores').append(row);
+}
+const forms=new Map();
+for(const item of Object.values(entries))if(item.language==='s'&&!forms.has(item.form))forms.set(item.form,item);
+let indices=queries.map((_,i)=>i),current=queries.findIndex(id=>entries[id].word==='alda');
+function show(i){
+ current=i;
+ const id=queries[i],q=entries[id],matches=pairs.filter(p=>p.q===id);
+ const correct=new Set(matches.map(p=>entries[p.s].form));
+ $('search').value=q.word;
+ $('position').textContent=(indices.indexOf(i)+1)+' / '+indices.length;
+ $('word').replaceChildren(link(id));
+ $('definition').textContent=q.gloss;
+ $('answer').replaceChildren(...matches.flatMap((p,j)=>[...(j?[' · ']:[]),link(p.s)]));
+ const ancestors=[...new Set(matches.flatMap(p=>p.ancestors))];
+ const roots=[...new Set(matches.flatMap(p=>p.roots))];
+ $('evidence').replaceChildren(...roots.map(name=>make('span',describeRoot(name))));
+ if(ancestors.length)$('evidence').append(make('span','Shared ancestry · '+ancestors.join(', ')));
+ $('columns').replaceChildren();
+ for(const key of ['spelling','direction','ridge']){
+  const col=make('div',''),res=results[key],list=make('ol','');
+  col.append(make('h3',names[key]));
+  const rank=make('p','First relative at rank '+res.ranks[i]);rank.className='rank';col.append(rank);
+  for(const form of res.top[i]){
+   const item=make('li',''),match=matches.find(p=>entries[p.s].form===form);
+   const word=match?entries[match.s]:forms.get(form);
+   if(correct.has(form))item.className='hit';
+   item.append(make('b',word.word),make('span',word.gloss.split(',')[0]));
+   list.append(item);
+  }
+  col.append(list);$('columns').append(col);
+ }
+ renderScene();
+}
+function filter(){
+ indices=queries.map((_,i)=>i).filter(i=>{
+  const spelling=results.spelling.ranks[i]<=5,learned=results.ridge.ranks[i]<=5;
+  return {all:true,wins:learned&&!spelling,losses:spelling&&!learned,misses:!spelling&&!learned}[$('subset').value];
+ });
+ $('words').replaceChildren(...indices.map(i=>{const option=make('option','');option.value=entries[queries[i]].word;return option}));
+ show(indices.includes(current)?current:indices[0]);
+}
+$('subset').onchange=filter;
+$('search').oninput=()=>{
+ const value=$('search').value.toLowerCase();
+ const i=indices.find(i=>entries[queries[i]].word===value);
+ if(i!==undefined)show(i);
+};
+$('search').onkeydown=e=>{
+ if(e.key==='Enter'){
+  const value=$('search').value.toLowerCase();
+  const i=indices.find(i=>entries[queries[i]].word.startsWith(value));
+  if(i!==undefined)show(i);
+ }
+};
+$('prev').onclick=()=>show(indices[(indices.indexOf(current)-1+indices.length)%indices.length]);
+$('next').onclick=()=>show(indices[(indices.indexOf(current)+1)%indices.length]);
+const {geometry}=data;
+const canvas=$('mapping');
+const green='#386c62',gold='#936823',ink='#272c28';
+const targetId=new Map(targets.map((w,i)=>[w,i]));
+const queryId=new Map(queries.map((id,i)=>[id,i]));
+const documented=pairs.map(p=>[queryId.get(p.q),targetId.get(entries[p.s].form)]);
+let overview=false;
+let camera=null;
+const config={displayModeBar:false,scrollZoom:true,plotGlPixelRatio:1,responsive:true};
+const subtract=(a,b)=>a.map((v,k)=>v-b[k]);
+const norm=a=>Math.hypot(...a);
+const coincident=documented.filter(([q,s])=>norm(subtract(geometry.source[q],geometry.target[s]))<1e-6);
+const unit=a=>a.map(v=>v/norm(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function xyz(points){
+ return {x:points.map(p=>p?.[0]??null),y:points.map(p=>p?.[1]??null),z:points.map(p=>p?.[2]??null)};
+}
+// One mesh per arrow color. Each tip is a small cone oriented along its shaft.
+function arrows(segments,color,small=false){
+ const lines=[],vertices=[],i=[],j=[],k=[];
+ for(const [from,to] of segments){
+  const delta=subtract(to,from),length=norm(delta);
+  if(length<1e-6)continue;
+  const axis=unit(delta);
+  const u=unit(cross(axis,Math.abs(axis[2])>.9?[0,1,0]:[0,0,1]));
+  const v=cross(axis,u);
+  const h=Math.min(length*.3,small ? .021 : .095);
+  const base=to.map((x,d)=>x-h*axis[d]);
+  const tip=vertices.length;
+  vertices.push(to);
+  lines.push(from,base,null);
+  for(let n=0;n<8;n++){
+   const angle=n*Math.PI/4;
+   vertices.push(base.map((x,d)=>x+.42*h*(Math.cos(angle)*u[d]+Math.sin(angle)*v[d])));
+   i.push(tip);j.push(tip+1+n);k.push(tip+1+(n+1)%8);
+  }
+ }
+ const opacity=small ? .35 : 1;
+ return [
+  {type:'scatter3d',mode:'lines',...xyz(lines),line:{width:small?1.6:5,color},opacity,hoverinfo:'skip'},
+  {type:'mesh3d',...xyz(vertices),i,j,k,color,opacity,hoverinfo:'skip',flatshading:true,
+   lighting:{ambient:1,diffuse:0,specular:0}}
+ ];
+}
+function dots(points,labels,color,size,ids,showText=false){
+ return {type:'scatter3d',mode:showText?'markers+text':'markers',...xyz(points),text:labels,
+  textposition:'top center',textfont:{size:14,color, family:'Georgia, serif'},customdata:ids,
+  marker:{size,color},hovertemplate:'%{text}<extra></extra>'};
+}
+function selectedTraces(i){
+ const q=entries[queries[i]],loc=geometry.local[i];
+ const [prediction,truth,...near]=loc.points,source=[0,0,0];
+ const answer=entries[pairs.find(p=>p.q===queries[i]&&entries[p.s].form===loc.answer).s];
+ const candidates=results.ridge.top[i];
+ const others=near.map((p,j)=>({p,word:candidates[j],rank:j+1})).filter(n=>n.word!==loc.answer);
+ return [
+  ...($('prediction').checked?arrows([[source,prediction]],green):[]),
+  ...($('recorded').checked?arrows([[source,truth]],gold):[]),
+  dots(others.map(o=>o.p),others.map(o=>o.rank+'. '+forms.get(o.word).word),'#92988e',4),
+  dots([source],[q.word],ink,6,[i],true),
+  ...($('prediction').checked?[dots([prediction],['Prediction'],green,3,null,true)]:[]),
+  ...($('recorded').checked?[dots([truth],[answer.word],gold,3,null,true)]:[])
+ ];
+}
+function overviewTraces(i){
+ const {source,predicted,target}=geometry;
+ const visible=coincident.filter(([q])=>indices.includes(q));
+ const correct=documented.filter(([q])=>q===i).map(([q,s])=>[source[q],target[s]]);
+ const allPairs=documented.filter(([q])=>q!==i&&indices.includes(q)).map(([q,s])=>[source[q],target[s]]);
+ const allShifts=source.flatMap((p,j)=>i===j||!indices.includes(j)?[]:[[p,predicted[j]]]);
+ return [
+  ...($('recorded').checked?arrows(allPairs,gold,true):[]),
+  ...($('prediction').checked?arrows(allShifts,green,true):[]),
+  dots(indices.map(q=>source[q]),indices.map(q=>entries[queries[q]].word),ink,3.4,indices),
+  ...($('recorded').checked?arrows(correct,gold):[]),
+  ...($('prediction').checked?arrows([[source[i],predicted[i]]],green):[]),
+  ...($('recorded').checked?[dots(visible.map(([q])=>source[q]),visible.map(([q,s])=>entries[queries[q]].word+' → '+targets[s]),gold,4,visible.map(([q])=>q))]:[]),
+  dots([source[i]],[entries[queries[i]].word],ink,6,[i],true)
+ ];
+}
+function defaultCamera(){
+ return {eye:overview?{x:.94,y:.68,z:.38}:{x:.32,y:-.42,z:1.31},projection:{type:'orthographic'}};
+}
+function renderScene(){
+ const axis={showbackground:false,showgrid:true,gridcolor:'#ddd9cf',zeroline:false,
+  showticklabels:false,title:{text:''},showspikes:false,nticks:4};
+ const view=camera??defaultCamera();
+ const layout={margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
+  uirevision:overview?'all':'one',scene:{dragmode:'turntable',camera:view,aspectmode:'data',
+   xaxis:{...axis},yaxis:{...axis},zaxis:{...axis},bgcolor:'rgba(0,0,0,0)'},
+  hoverlabel:{bgcolor:'#fffdf7',font:{color:ink,size:14}}};
+ $('scope').textContent=overview?documented.filter(([q])=>indices.includes(q)).length+' documented pairs':'Selected word';
+ $('description').textContent=overview?
+  'Shared PCA projection · '+geometry.variance+'% of variance shown. Gold dots mark pairs with identical vectors. Select a Quenya point to inspect it.':
+  (norm(geometry.local[current].points[1])<1e-6?'The documented pair has identical vectors. ':'')+
+  'Distances between the source, prediction and relative are exact. Gray dots show other top-five candidates in projection.';
+ $('single').setAttribute('aria-pressed',!overview);
+ $('all').setAttribute('aria-pressed',overview);
+ const traces=overview?overviewTraces(current):selectedTraces(current);
+ const first=!canvas.data;
+ Plotly.react(canvas,traces,layout,config).then(()=>{
+  if(!first)return;
+  let width=canvas.clientWidth;
+  new ResizeObserver(()=>{
+   if(canvas.clientWidth===width)return;
+   width=canvas.clientWidth;
+   Plotly.Plots.resize(canvas);
+  }).observe(canvas);
+  canvas.on('plotly_relayout',e=>{if(e['scene.camera'])camera=e['scene.camera']});
+  let hit=null,press=null,moved=false;
+  canvas.on('plotly_hover',e=>{hit=e.points[0]?.customdata});
+  canvas.on('plotly_unhover',()=>{hit=null});
+  canvas.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY];moved=false});
+  canvas.addEventListener('pointermove',e=>{
+   if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>4)moved=true;
+  });
+  canvas.addEventListener('pointercancel',()=>{press=null;moved=true});
+  canvas.addEventListener('pointerup',()=>{
+   if(press&&!moved&&overview&&Number.isInteger(hit))inspect(hit);
+   press=null;
+  });
+  function inspect(id){
+   if(id===current)return;
+   if(!indices.includes(id)){$('subset').value='all';filter()}
+   show(id);
+  }
+  canvas.on('plotly_click',e=>{
+   const id=e.points[0]?.customdata;
+   if(!moved&&overview&&Number.isInteger(id))inspect(id);
+  });
+ });
+}
+function changeScope(all){
+ if(all===overview)return;
+ overview=all;
+ camera=null;
+ renderScene();
+}
+$('recorded').onchange=$('prediction').onchange=renderScene;
+$('single').onclick=()=>changeScope(false);
+$('all').onclick=()=>changeScope(true);
+$('reset').onclick=()=>{camera=null;Plotly.relayout(canvas,{'scene.camera':defaultCamera()})};
+
+filter();
+</script>
+</body>
+</html>

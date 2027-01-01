@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quenya · Feature atlas</title>
+<style>
+:root{--paper:#f7f4eb;--ink:#272c28;--muted:#63685f;--rule:#d7d3c8;--gold:#936823;--green:#386c62;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;background:transparent;color:inherit;border:0}
+button,summary,select{cursor:pointer}
+button{padding:0}
+button:hover,a:hover{color:var(--green)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#b8b2a5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+h1,h2,h3{font:normal 30px/1.2 var(--serif);margin:0;letter-spacing:-.03em}
+h2{font-size:35px;overflow-wrap:anywhere}
+h3{font-size:19px}
+p{color:var(--muted);margin:8px 0}
+header,footer{display:flex;align-items:center;padding:0 clamp(18px,3vw,48px);gap:24px}
+header{min-height:80px;border-bottom:1px solid var(--rule)}
+.search{position:relative;width:min(27vw,310px);margin-left:auto;z-index:4}
+#search{width:100%;border-bottom:1px solid #adaea4;padding:8px 0}
+#matches{position:absolute;top:100%;left:0;right:0;max-height:50vh;overflow:auto;background:var(--paper)}
+#matches:not(:empty){padding:10px 16px;border:1px solid var(--rule);box-shadow:0 12px 20px #272c2812}
+main{display:grid;grid-template-columns:205px minmax(0,1fr) 285px;min-height:max(620px,calc(100dvh - 138px));padding:0 clamp(18px,3vw,48px)}
+.controls,aside{padding:28px 0}
+.controls{padding-right:16px}
+aside{padding-left:22px;border-left:1px solid var(--rule)}
+select{width:100%;padding:6px 0;border-bottom:1px solid var(--rule)}
+.modes{padding:0;border:0;margin:0;min-width:0}
+.modes legend{padding:0;color:var(--muted);font-size:13px;margin-bottom:8px}
+.weight{display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px 0}
+.weight input{accent-color:var(--green);margin:0;width:16px;height:16px;cursor:pointer}
+.weight output{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.weight:has(:checked){font-weight:600;color:var(--green)}
+.weight:has(:checked) output{color:var(--green)}
+#apply{background:var(--ink);color:var(--paper);width:100%;padding:8px;margin-top:22px}
+#apply:disabled{background:#e8e5da;color:#62665d;cursor:default}
+#count{margin-top:12px}
+#status{font-size:12px;min-height:18px;margin-top:8px}
+#legend{border-top:1px solid var(--rule);padding-top:12px;margin-top:14px}
+.key,.row{display:flex;align-items:center;gap:9px;justify-content:flex-start;width:100%;padding:5px 0;text-align:left}
+.key i,.row i{width:8px;height:8px;flex:none;background:var(--color);border-radius:50%}
+.key{font-size:12px;line-height:1.35}
+.key b{font-weight:500;overflow-wrap:anywhere}
+.key[aria-pressed=true] b{font-weight:700}
+.key[aria-pressed=true]{font-weight:bold}
+.key span,.row span{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.key span{font-variant-numeric:tabular-nums}
+.row b{font:17px var(--serif);overflow-wrap:anywhere}
+.row span{max-width:55%}
+.plot{position:relative;min-width:0}
+#chart{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#chart:active{cursor:grabbing}
+#reset{position:absolute;bottom:20px;right:18px;color:var(--muted);font-size:13px}
+#gloss{font:18px/1.4 var(--serif);margin:5px 0}
+#category,#pos{font-size:13px;color:var(--muted)}
+#roots{font:19px var(--serif);color:var(--gold);margin:12px 0}
+#source{font-size:12px}
+section,details{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px}
+#neighbors{margin-top:10px}
+#features{font-size:13px}
+.feature{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+#clusterInfo{font-size:13px}
+#explanation{font-size:12px}
+#breakdown{font-size:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;color:var(--muted)}
+#breakdown b{color:var(--ink);display:block;font-weight:500;font-variant-numeric:tabular-nums}
+#neighbors .row:focus-visible,#neighbors .row:hover{background:#eeeade}
+
+footer{border-top:1px solid var(--rule);min-height:58px;color:var(--muted);font-size:12px}
+footer span{margin-right:auto}
+dialog{border:1px solid var(--rule);background:var(--paper);color:var(--ink);width:min(540px,94vw);max-height:90vh;padding:26px}
+dialog::backdrop{background:#272c2840}
+dialog button{float:right}
+@media(max-width:1040px){main{grid-template-columns:180px minmax(0,1fr) 235px}aside{padding-left:14px}header,footer{gap:16px}}
+@media(max-width:840px){main{grid-template-columns:170px minmax(0,1fr)}aside{grid-column:1/-1;padding:22px 0;border-left:0;border-top:1px solid var(--rule)}.plot{min-height:620px}header{flex-wrap:wrap;padding-block:12px}.search{width:100%;order:1}}
+@media(max-width:560px){main{display:flex;flex-direction:column}.controls{padding:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}.modes{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}.modes legend{margin-bottom:0}.weight{gap:5px;flex:1 1 auto}.weight output{margin-left:0}#apply,#count{margin:0}#legend{grid-column:1/-1;display:flex;overflow:auto;gap:15px;margin:0}.key{white-space:nowrap;width:auto}#status{grid-column:1/-1;margin:0}.plot{min-height:380px;height:52vh}footer{flex-wrap:wrap;padding-block:16px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header><h1>Quenya</h1>
+<div class="search"><input id="search" type="search" placeholder="Find a word, meaning or root" aria-label="Find a word, meaning or root" autocomplete="off"><div id="matches"></div></div>
+</header>
+<main>
+<div class="controls">
+<fieldset class="modes">
+<legend>Group by</legend>
+<label class="weight"><input type="radio" name="mode" id="sound" checked>Sound<output id="soundValue">100%</output></label>
+<label class="weight"><input type="radio" name="mode" id="meaning">Meaning<output id="meaningValue">0%</output></label>
+<label class="weight"><input type="radio" name="mode" id="roots">Etymology<output id="rootsValue">0%</output></label>
+</fieldset>
+<select id="count" aria-label="Number of clusters"><option value="6">6 clusters</option><option value="8">8 clusters</option><option value="10" selected>10 clusters</option><option value="12">12 clusters</option><option value="16">16 clusters</option></select>
+<button id="apply" disabled>Update map</button><p id="status" role="status"></p>
+<div id="legend" aria-label="Clusters"></div>
+</div>
+<div class="plot"><div id="chart" aria-label="3D UMAP of Quenya embeddings"></div><button id="reset">Reset view</button></div>
+<aside>
+<h2 id="word"></h2><div id="gloss"></div><div id="pos"></div><div id="category"></div><div id="rootsText"></div>
+<a id="source" target="_blank" rel="noopener">Eldamo entry ↗</a>
+<section><h3>Closest words</h3><div id="neighbors"></div><p id="explanation"></p><div id="breakdown"></div></section>
+<section><h3 id="clusterName"></h3><p id="clusterInfo"></p></section>
+<details><summary>Sound features</summary><div id="features"></div></details>
+</aside>
+</main>
+<footer><span>Drag to rotate · Scroll to zoom · Click a word or cluster</span><a href="https://eldamo.org/" target="_blank" rel="noopener">798 words from Eldamo</a><button id="about">Methods</button></footer>
+<dialog id="method"><button id="close">Close</button><h3>Building the embeddings</h3>
+<p>We used late Quenya entries with a reference, a gloss, a semantic category and a documented primitive root. Of 1,415 eligible entries with a category, 798 also had an explicit derivation path to a root. The sample includes nouns, verbs, adjectives and adverbs.</p>
+<p><b>Sound.</b> Seventeen standardized features count written patterns including vowel nuclei, long vowels, consonant sequences and sound classes. Spelling is a proxy for pronunciation.</p>
+<p><b>Meaning.</b> Eldamo’s broad domain, specific category and part of speech contribute 50%, 35% and 15% of this block’s squared distance, respectively.</p>
+<p><b>Etymology.</b> Each documented root has its own coordinate. A word with multiple roots has a unit-length vector across those coordinates. Relatedness here means sharing a recorded root.</p>
+<p>Cluster names describe traits that are more frequent in a group than in the atlas overall. They reflect the active weights. A name can describe a tendency shared by only part of the group.</p>
+<p>Only the selected category contributes to the distances between words. Ward hierarchical clustering runs on the full vectors. UMAP plots the result with 15 neighbors, three dimensions and seed 42. The nearest-word list uses the full distances. Hover over a neighbor to see how much each block contributes to its squared distance. A zero contribution means the features match or the weight is zero. Ties follow lexicon order.</p>
+<p>Data adapted from Paul Strack’s Eldamo 0.8.14 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a id="xml">Source XML</a></p>
+</dialog>
+<script src="../root-meanings.js"></script>
+<script src="../vendor/plotly-gl3d.min.js"></script>
+<script>
+const data=__DATA__;
+// Compare the prevalence of each trait in the cluster with its atlas-wide prevalence.
+function describeClusters(rows, labels, weights) {
+ const groups = Array.from({length: Math.max(...labels)+1},()=>[]);
+ rows.forEach((r,i)=>groups[labels[i]].push(r));
+ const traits=[];
+ function add(name,block,test){
+  if(!weights[block])return;
+  const baseline=rows.filter(test).length/rows.length;
+  if(baseline>0&&baseline<1)traits.push({name,block,test,baseline});
+ }
+ const soundTraits=[
+  ['Doubled consonants',r=>r.sound[5]>0],
+  ['Diphthongs',r=>r.sound[3]>0],
+  ['Long vowels',r=>r.sound[2]>0],
+  ['Vowel beginnings',r=>r.sound[6]>0],
+  ['Consonant endings',r=>!r.sound[7]],
+  ['Consonant clusters',r=>r.sound[4]>0],
+  ['Single syllables',r=>r.sound[0]===1],
+  ['Three or more syllables',r=>r.sound[0]>=3],
+  ['5+ sound units',r=>r.sound[1]>=5],
+  ['1–3 sound units',r=>r.sound[1]<=3],
+  ['L and R sounds',r=>r.sound[9]>0],
+  ...'AEIOU'.split('').map((v,i)=>[v+' vowels',r=>r.sound[12+i]>0])
+ ];
+ soundTraits.forEach(([name,test])=>add(name,0,test));
+ const shortNames={
+  'Physical World':'Physical world','Body Parts and Functions':'Body & functions',
+  'Spatial Relations':'Space & position','Mankind':'People','Mind and Thought':'Mind & thought',
+  'Motion and Transportation':'Movement','Physical Acts and Materials':'Actions & materials',
+  'Sense Perception':'Perception','Agriculture and Vegetation':'Plants & farming',
+  'Possession and Trade':'Possession & trade','Language and Music':'Language & music',
+  'Religion and Beliefs':'Religion & belief','Social Relations':'Social relations',
+  'Clothing and Adornment':'Clothing & adornment','Dwelling and Furniture':'Home & furniture',
+  'Food and Drink':'Food & drink','Quantity and Number':'Quantity & number',
+  'Warfare and Hunting':'War & hunting','Law and Judgment':'Law & judgment'
+ };
+ for(const domain of new Set(rows.map(r=>r.domain))){
+  add(shortNames[domain]||domain,1,r=>r.domain===domain);
+ }
+ for(const pos of ['noun','verb','adjective','adverb']){
+  add(pos[0].toUpperCase()+pos.slice(1)+'s',1,r=>r.pos===pos);
+ }
+ const used=new Set();
+ return groups.map(members=>{
+  const size=members.length;
+  const roots=new Map();
+  for(const r of members)for(const root of r.roots)roots.set(root,(roots.get(root)||0)+1);
+  const common=[...roots].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const ranked=traits.map(t=>{
+   const count=members.filter(t.test).length;
+   const share=count/size;
+   return {...t,count,score:weights[t.block]*(share-t.baseline)*Math.sqrt(share)};
+  }).filter(t=>t.score>0).sort((a,b)=>b.score-a.score);
+  if(!ranked.length||(weights[2]>0&&common[0][1]/size>=.5)){
+   const [root,count]=common[0];
+   const label=count===size?'Root '+root:'Roots '+common.slice(0,2).map(r=>r[0]).join(', ')+(common.length>2?'…':'');
+   return {label,detail:count+' of '+size+' words share root '+root+'. '+common.length+' distinct roots in this group.',size};
+  }
+  const best=ranked.find(t=>!used.has(t.name)&&t.count>=size*.35)||ranked[0];
+  const base=best.count<size*.5?best.name+' common':best.name;
+  const label=used.has(best.name)?base+' · '+members[0].w:base;
+  used.add(best.name);
+  const detail=best.count+' of '+size+' words ('+Math.round(100*best.count/size)+'%), compared with '+Math.round(best.baseline*100)+'% across the atlas.';
+  return {label,detail,size};
+ });
+}
+
+const workerSource=__WORKER__;
+const $=id=>document.getElementById(id);
+const rows=data.rows,chart=$('chart'),keys=['sound','meaning','roots'];
+const colors=['#3c7974','#ad6640','#776493','#477aa7','#a95c6a','#808637','#537947','#b24f33','#5a6780','#498991','#966b52','#885e87','#678c9b','#947b42','#876858','#67664c'];
+const ids=rows.map((_,i)=>i);
+const text=rows.map(r=>'<b>'+r.w+'</b><br>'+r.gloss);
+const labels=['Sound','Meaning','Etymology'];
+const config={displayModeBar:false,scrollZoom:true,plotGlPixelRatio:1,responsive:true};
+const axis={showbackground:false,showgrid:true,gridcolor:'#dedbd1',zeroline:false,showticklabels:false,showspikes:false,title:{text:''},nticks:5};
+const camera={eye:{x:1.18,y:-.91,z:.76},projection:{type:'orthographic'}};
+let result=data.initial,selected=rows.findIndex(r=>r.w==='cala'),filter=null;
+let applied=data.initialWeights,activeCount=10,busy=false,revision=0;
+let descriptions=describeClusters(rows,result.labels,applied);
+const make=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt||'';return e};
+const weights=()=>keys.map(k=>$(k).checked?100:0);
+const signature=(values,count)=>values.join(',')+'/'+count;
+const cache=new Map([[signature(applied,activeCount),result]]);
+function layout(){
+ return {margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
+  uirevision:revision,scene:{camera,dragmode:'turntable',aspectmode:'data',bgcolor:'rgba(0,0,0,0)',xaxis:{...axis},yaxis:{...axis},zaxis:{...axis}},
+  hoverlabel:{bgcolor:'#fffdf7',font:{color:'#272c28',size:14}}};
+}
+function coords(indices){
+ const values=indices.map(i=>result.xyz[i]);
+ return {x:values.map(v=>v[0]),y:values.map(v=>v[1]),z:values.map(v=>v[2])};
+}
+function highlighted(){
+ const list=[selected,...result.neighbors[selected]];
+ return {type:'scatter3d',mode:'markers',...coords(list),customdata:list,text:list.map(i=>text[i]),
+  hovertemplate:'%{text}<extra></extra>',marker:{size:list.map((_,j)=>j===0?9:6),color:list.map(i=>colors[result.labels[i]]),
+   line:{width:2,color:'#a37a29'}}};
+}
+function pointColors(){
+ return result.labels.map(c=>colors[c]+(filter===null||filter===c?'de':'18'));
+}
+function traces(){
+ return [{type:'scatter3d',mode:'markers',...coords(ids),customdata:ids,text,
+   hovertemplate:'%{text}<extra></extra>',marker:{color:pointColors(),size:3.6}},highlighted()];
+}
+function row(i){
+ const r=rows[i],el=make('button');
+ el.className='row';el.style.setProperty('--color',colors[result.labels[i]]);
+ el.append(make('i'),make('b',r.w),make('span',r.gloss.split(',')[0]));
+ el.onclick=()=>choose(i);
+ return el;
+}
+function display(){
+ const r=rows[selected],c=result.labels[selected];
+ $('word').textContent=r.w;$('gloss').textContent=r.gloss;
+ $('pos').textContent=r.pos;$('category').textContent=r.domain+' · '+r.category;
+ $('rootsText').replaceChildren(...r.roots.map(name=>make('div',describeRoot(name))));
+ $('source').href='https://eldamo.org/content/words/word-'+r.id+'.html';
+ $('features').replaceChildren(...data.sound.map((name,j)=>{
+  const el=make('div');el.className='feature';el.append(make('span',name),make('span',String(r.sound[j])));return el;
+ }));
+ const neighbors=result.neighbors[selected];
+ $('neighbors').replaceChildren(...neighbors.map((id,j)=>{
+  const button=row(id);
+  button.onpointerenter=button.onfocus=()=>explain(j);
+  return button;
+ }));
+ explain(0);
+ $('clusterName').textContent=descriptions[c].label;
+ $('clusterInfo').textContent=descriptions[c].detail;
+}
+function explain(index){
+ const neighbor=rows[result.neighbors[selected][index]];
+ const parts=result.contributions[selected][index];
+ const total=parts.reduce((a,b)=>a+b,0);
+ $('explanation').textContent=total<1e-12?neighbor.w+' · Identical active features':'Distance to '+neighbor.w+' · '+Math.sqrt(total).toFixed(2);
+ $('breakdown').replaceChildren(...labels.map((name,j)=>{
+  const el=make('span',name);
+  el.append(make('b',total<1e-12?'–':Math.round(100*parts[j]/total)+'%'));
+  return el;
+ }));
+}
+function legend(){
+ $('legend').replaceChildren(...Array.from({length:activeCount},(_,c)=>{
+  const key=make('button');key.className='key';key.style.setProperty('--color',colors[c]);
+  key.setAttribute('aria-pressed',filter===c);
+  key.title=descriptions[c].detail;
+  key.append(make('i'),make('b',descriptions[c].label),make('span',String(descriptions[c].size)));
+  key.onclick=()=>{filter=filter===c?null:c;legend();Plotly.restyle(chart,{'marker.color':[pointColors()]},[0])};
+  return key;
+ }));
+}
+function choose(i){
+ selected=i;
+ $('search').value='';$('matches').replaceChildren();
+ if(filter!==null){filter=null;legend();Plotly.restyle(chart,{'marker.color':[pointColors()]},[0])}
+ display();
+ const trace=highlighted();
+ Plotly.restyle(chart,{x:[trace.x],y:[trace.y],z:[trace.z],customdata:[trace.customdata],text:[trace.text],
+  'marker.color':[trace.marker.color]},[1]);
+}
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/√/g,'');
+function search(){
+ const q=plain($('search').value.trim());
+ const matching=ids.filter(i=>plain(rows[i].w+' '+rows[i].gloss+' '+rows[i].roots.join(' ')).includes(q));
+ matching.sort((i,j)=>Number(plain(rows[j].w)===q)-Number(plain(rows[i].w)===q));
+ $('matches').replaceChildren(...(q?(matching.length?matching.slice(0,30).map(row):[make('p','No match')]):[]));
+}
+$('search').oninput=search;
+$('search').onkeydown=e=>{
+ if(e.key==='Enter')$('matches').querySelector('button')?.click();
+ if(e.key==='Escape'){$('search').value='';search()}
+};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))$('matches').replaceChildren()});
+$('about').onclick=()=>$('method').showModal();$('close').onclick=()=>$('method').close();
+$('xml').href=data.source;
+$('reset').onclick=()=>{filter=null;legend();Plotly.update(chart,{'marker.color':[pointColors()]},{'scene.camera':camera},[0])};
+function controls(){
+ const values=weights();
+ keys.forEach((k,j)=>{$(k+'Value').textContent=values[j]+'%'});
+ const changed=signature(values,Number($('count').value))!==signature(applied,activeCount);
+ $('apply').disabled=busy||!changed;
+ $('apply').textContent=busy?'Updating…':changed?'Update map':'Map up to date';
+ $('status').textContent=busy?'Calculating clusters and UMAP…':changed?'Apply to see the new grouping.':'';
+}
+keys.forEach(k=>$(k).onchange=controls);
+$('count').onchange=controls;
+const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+const worker=new Worker(workerUrl);
+URL.revokeObjectURL(workerUrl);
+worker.postMessage({rows});
+let pending;
+function finish(next){
+ result=next;
+ applied=pending.weights;
+ activeCount=pending.count;
+ descriptions=describeClusters(rows,result.labels,applied);
+ cache.set(signature(applied,activeCount),next);
+ filter=null;revision++;busy=false;
+ legend();display();controls();
+ Plotly.react(chart,traces(),layout(),config);
+}
+worker.onerror=()=>{busy=false;controls();$('status').textContent='The browser could not start the calculation.'};
+worker.onmessage=({data:message})=>{
+ if(message.error){busy=false;controls();$('status').textContent='Could not update the map.';return}
+ finish(message.result);
+};
+$('apply').onclick=()=>{
+ pending={weights:weights(),count:Number($('count').value)};
+ const cached=cache.get(signature(pending.weights,pending.count));
+ if(cached){finish(cached);return}
+ busy=true;controls();worker.postMessage(pending);
+};
+controls();legend();display();
+Plotly.newPlot(chart,traces(),layout(),config).then(()=>{
+ let hit=null,press=null,moved=false;
+ chart.on('plotly_hover',e=>{hit=e.points[0]?.customdata});
+ chart.on('plotly_unhover',()=>{hit=null});
+ chart.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY];moved=false});
+ chart.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>4)moved=true});
+ chart.addEventListener('pointercancel',()=>{press=null;moved=true});
+ chart.addEventListener('pointerup',()=>{if(press&&!moved&&Number.isInteger(hit)&&hit!==selected)choose(hit);press=null});
+ chart.on('plotly_click',e=>{
+  const i=e.points[0]?.customdata;
+  if(!moved&&Number.isInteger(i)&&i!==selected)choose(i);
+ });
+});
+</script>
+</body>
+</html>

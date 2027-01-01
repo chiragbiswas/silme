@@ -1,0 +1,17 @@
+const fs=require('fs');
+const path=require('path');
+const root=__dirname;
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+global.UMAP=require('../vendor/umap-js.min.js');
+const {buildFeatures,compute}=require('./model.js');
+const data=JSON.parse(read('words.json'));
+const features=buildFeatures(data.rows);
+data.initialWeights=[100,0,0];
+data.initial=compute(features,data.initialWeights,10);
+data.stats=features.stats;
+data.scales=features.scales;
+console.log('Entries',data.rows.length,'clusters',Array.from({length:10},(_,i)=>data.initial.labels.filter(c=>c===i).length));
+if(!data.initial.xyz.flat().every(Number.isFinite))throw Error('Non-finite coordinates');
+const worker=read('../vendor/umap-js.min.js')+'\n'+read('model.js')+'\n'+read('worker.js');
+const html=read('view.html').replace('__DATA__',()=>JSON.stringify(data).replace(/</g,'\\u003c')).replace('__WORKER__',()=>JSON.stringify(worker).replace(/</g,'\\u003c'));
+fs.writeFileSync(path.join(root,'index.html'),html);

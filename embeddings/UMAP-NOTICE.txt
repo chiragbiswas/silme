@@ -1,0 +1,2 @@
+UMAP-JS 1.4.0, PAIR-code. https://github.com/PAIR-code/umap-js
+The distribution bundle is included unchanged in the local worker. See UMAP-LICENSE.txt.
